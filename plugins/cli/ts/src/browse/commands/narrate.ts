@@ -45,5 +45,6 @@ export async function narrate(ctx: Ctx, name: string, argv: string[]): Promise<v
   const word = subject(argv);
   const text = word ? `${label} ${word}` : label;
   LAST.set(state, now);
+  if (state.endpoint === null) state.endpoint = await state.resolveEndpoint();
   await appCall(state, "agent.note", { text }, 3.0, null);
 }
