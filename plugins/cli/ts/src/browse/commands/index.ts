@@ -7,6 +7,7 @@ import type { Ctx, Handler } from "./ctx.ts";
 import { flag } from "../metrics.ts";
 import { opaqueSlot } from "../opaque.ts";
 import { closest } from "../suggest.ts";
+import { narrate } from "./narrate.ts";
 
 export { MUTATING, SKIPPED };
 
@@ -91,6 +92,8 @@ export const OWNERS: Readonly<Record<string, string>> = {
   "check-layout": "D6",
   "fill-otp": "D5",
   "edit-cell": "D5",
+  say: "D7",
+  ask: "D7",
 };
 
 export type Step = unknown;
@@ -242,6 +245,9 @@ export async function dispatch(ctx: Ctx, name: string, argv: string[]): Promise<
   if (name !== "batch" && ctx.state.topCommand !== "script") hooks.after?.(ctx, name, argv, result);
   if (name !== "batch" && ctx.state.topCommand !== "script" && CAMERA_ACTIONS.has(name)) {
     await cameraNote(ctx, name, argv).catch(() => {});
+  }
+  if (name !== "batch" && ctx.state.topCommand !== "script") {
+    void narrate(ctx, name, argv).catch(() => {});
   }
   return result;
 }

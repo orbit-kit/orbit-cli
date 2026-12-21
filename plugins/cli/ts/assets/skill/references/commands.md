@@ -5,6 +5,7 @@ entry. Generated from that help and the command table by `bun src/skill-gen.ts -
 
 - **a11y**: `ardia browse a11y [url] [--tags t1,t2] [--selector css]`
 - **addinitscript**: `ardia browse addinitscript <js> [--stdin]`
+- **ask**: `ardia browse ask <question> [--option <text>]...`
 - **auth**: `ardia browse auth save <name> --url <https url> [--origin <url>]... --username <u> [--password-stdin]` · `[--username-selector s] [--password-selector s] [--submit-selector s]` · `ardia browse auth login <name> | list | show <name> | delete <name>`
 - **back**: `ardia browse back | forward`
 - **batch**: `ardia browse batch [--bail] [--parallel] [--out <file>] ["cmd args" | '["cmd","arg"]' ...]`
@@ -61,6 +62,7 @@ entry. Generated from that help and the command table by `bun src/skill-gen.ts -
 - **reload** (also refresh): `ardia browse reload`
 - **removeinitscript**: `ardia browse removeinitscript <id>`
 - **repl**: `ardia repl [file.js | '<code>'] [-e '<code>'] [-f file.js] [--close] [--keep <label|tabId|all>] [--reset] [--timeout 90s] [--out <file>]`
+- **say**: `ardia browse say <text>`
 - **screenshot** (also shot): `ardia browse screenshot [sel] [path | --out path] [--full] [--annotate] [--screenshot-format png|jpeg|webp] [--screenshot-quality n] [--if-changed [--threshold pct]] [--with-snapshot]`
 - **script**: `ardia browse script [file.js | '<code>'] [-e '<code>'] [-f file.js] [--repl] [--close] [--keep <label|tabId|all>] [--reset] [--timeout 90s] [--out <file>]`
 - **scroll**: `ardia browse scroll [up|down|left|right] [px] [-s <sel>] [--no-humanize]`
@@ -84,4 +86,5 @@ entry. Generated from that help and the command table by `bun src/skill-gen.ts -
 - **upload**: `ardia browse upload <sel> <files...>`
 - **vitals**: `ardia browse vitals [url]`
 - **wait**: `ardia browse wait <sel|ms> [--state visible|hidden|attached|detached] | [sel] --text <t> [--exact] | [sel] --regex <re> [--flags <f>] | --url <glob> |` · `--load [load|domcontentloaded|networkidle] | --fn <js> [--timeout ms]`
+- **watch**: `ardia browse watch <sel> [--say text]`
 - **window**: `ardia browse window new [url]`

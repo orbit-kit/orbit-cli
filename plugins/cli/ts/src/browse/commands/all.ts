@@ -28,5 +28,6 @@ import "./extract.ts";
 import "./layout.ts";
 import "./read-urls.ts";
 import "./interact.ts";
+import "./agent.ts";
 
 export { dispatch, hooks, OWNERS, register, served } from "./index.ts";
