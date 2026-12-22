@@ -1075,7 +1075,7 @@ async function cmdWatch(ctx: Ctx, argv: string[]): Promise<Result> {
     if (error instanceof Gated) throw error.during("watch");
     throw error;
   }
-  const say = (options["say"] as string | undefined) ?? `Orbit is looking at ${selector}`;
+  const say = (ctx.options["say"] as string | undefined) ?? (options["say"] as string | undefined) ?? `Orbit is looking at ${selector}`;
   try {
     await page.call(WATCH_SAY, [say], { frame: page.mainFrame, read: true });
   } catch {}

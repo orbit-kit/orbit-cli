@@ -28,23 +28,33 @@ const ACTIONS: Readonly<Record<string, string>> = {
   read: "Reading the page",
 };
 
+const TAB_VERBS = new Set(["list", "new", "active", "close", "clone"]);
+
 const LAST: WeakMap<State, number> = new WeakMap();
 
-function subject(argv: readonly string[]): string {
-  const word = argv.find((arg) => arg !== "" && !arg.startsWith("-")) ?? "";
+function subject(name: string, argv: readonly string[]): string {
+  const words = argv.filter((arg) => arg !== "" && !arg.startsWith("-"));
+  if (name === "tab" && words.length > 0 && TAB_VERBS.has(words[0] as string)) return "";
+  const word = words[0] ?? "";
   return word.length > 60 ? `${word.slice(0, 60)}…` : word;
 }
 
+export function sayGiven(ctx: Ctx): string {
+  const given = ctx.options["say"];
+  return typeof given === "string" ? given.trim() : "";
+}
+
 export async function narrate(ctx: Ctx, name: string, argv: string[]): Promise<void> {
-  const label = ACTIONS[name];
-  if (!label) return;
   const state = ctx.state;
   if (!state) return;
+  const explicit = sayGiven(ctx);
+  const label = ACTIONS[name];
+  if (explicit === "" && label === undefined) return;
   const now = Date.now();
-  if (now - (LAST.get(state) ?? 0) < GAP_MS) return;
-  const word = subject(argv);
-  const text = word ? `${label} ${word}` : label;
+  if (explicit === "" && now - (LAST.get(state) ?? 0) < GAP_MS) return;
   LAST.set(state, now);
+  const word = subject(name, argv);
+  const text = explicit !== "" ? explicit : word ? `${label} ${word}` : (label as string);
   if (state.endpoint === null) state.endpoint = await state.resolveEndpoint();
   await appCall(state, "agent.note", { text }, 3.0, null);
 }

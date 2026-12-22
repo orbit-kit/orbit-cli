@@ -90,6 +90,7 @@ export function optionsFrom(found: Found): Options {
     ["screenshot_format", optional(found.value("screenshot_format"))],
     ["screenshot_quality", optional(found.value("screenshot_quality"))],
     ["no_auto_dialog", either2("no_auto_dialog", "AGENT_BROWSER_NO_AUTO_DIALOG")],
+    ["say", optional(found.value("say"))],
     ["capture_console", optionalFlag(found.flag("capture_console"))],
     ["show", optionalFlag(found.flag("show"))],
     ["enable", listed(found.enable, "AGENT_BROWSER_ENABLE")],

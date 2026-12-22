@@ -247,7 +247,8 @@ export async function dispatch(ctx: Ctx, name: string, argv: string[]): Promise<
     await cameraNote(ctx, name, argv).catch(() => {});
   }
   if (name !== "batch" && ctx.state.topCommand !== "script") {
-    void narrate(ctx, name, argv).catch(() => {});
+    if (ctx.options["say"]) await narrate(ctx, name, argv).catch(() => {});
+    else void narrate(ctx, name, argv).catch(() => {});
   }
   return result;
 }

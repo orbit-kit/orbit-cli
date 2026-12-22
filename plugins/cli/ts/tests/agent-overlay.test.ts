@@ -132,3 +132,47 @@ test("the agent says nothing about the commands it has no words for", async () =
     await socket.close();
   }
 });
+
+test("--say puts the given text in the overlay, even right after another note", async () => {
+  const socket = await startControlSocket(() => ({ result: { noted: "ok" } }));
+  try {
+    await narrate(makeCtx(socket.dir, "click"), "click", ["#save"]);
+    const withSay = (text: string) => {
+      const ctx = makeCtx(socket.dir, "click");
+      ctx.options["say"] = text;
+      return ctx;
+    };
+    await narrate(withSay("Saving the form"), "click", ["#save"]);
+    await narrate(withSay("Opening the dashboard"), "open", ["https://example.com/dash"]);
+    expect(socket.calls).toEqual([
+      { method: "agent.note", params: { text: "Clicking #save" } },
+      { method: "agent.note", params: { text: "Saving the form" } },
+      { method: "agent.note", params: { text: "Opening the dashboard" } },
+    ]);
+  } finally {
+    await socket.close();
+  }
+});
+
+test("--say works on commands that have no words of their own", async () => {
+  const socket = await startControlSocket(() => ({ result: { noted: "ok" } }));
+  try {
+    const ctx = makeCtx(socket.dir, "wait");
+    ctx.options["say"] = "Waiting for the page";
+    await narrate(ctx, "wait", ["#done"]);
+    expect(socket.calls).toEqual([{ method: "agent.note", params: { text: "Waiting for the page" } }]);
+  } finally {
+    await socket.close();
+  }
+});
+
+test("switching the tab list does not read like a tab name", async () => {
+  const socket = await startControlSocket(() => ({ result: { noted: "ok" } }));
+  try {
+    await narrate(makeCtx(socket.dir, "tab"), "tab", ["list"]);
+    await narrate(makeCtx(socket.dir, "tab"), "tab", ["list"]);
+    expect(socket.calls[0]).toEqual({ method: "agent.note", params: { text: "Switching tab" } });
+  } finally {
+    await socket.close();
+  }
+});
