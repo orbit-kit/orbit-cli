@@ -15,8 +15,9 @@ import { scrollIntoView } from "../act/pointer.ts";
 import { activeWatch, attach, deferring, navigationBusy, observe, type Reaction, TimedOut, watchReaction, within } from "../changes/observe.ts";
 import { refuseIfDialogFor, raceDialog } from "../changes/dialogs.ts";
 import { guardDrift } from "../act/drift.ts";
+import { spotlight } from "../act/focus.ts";
 import { type Report } from "../changes/report.ts";
-import { BrowseError, ConnectionLost, Gated, OutcomeUnknown, Usage } from "../daemon-errors.ts";
+import { BrowseError, ConnectionLost, Gated, NotFocusable, OutcomeUnknown, Usage } from "../daemon-errors.ts";
 import { Result } from "../daemon/render.ts";
 import { inputOf } from "../input/input.ts";
 import { COMMANDS_FETCH_BYTES, COMMANDS_PAGE_TEXT_MARK } from "../js/index.ts";
@@ -113,7 +114,10 @@ export async function resolve(ctx: Ctx, selector: string, explicitSelector = fal
   const reading = CHECKS_PRESENCE.has(ctx.command);
   if (!reading) await refuseIfDialogFor(ctx.state, selector, `\`${ctx.command}\``);
   const [page, element] = within !== null ? await resolveWithin(ctx, selector, within) : await located(ctx, selector, reading ? 0 : ctx.appearWait(APPEAR_WAIT), explicitSelector);
-  if (!reading) await guardDrift(page, element, selector, ctx.command);
+  if (!reading) {
+    await guardDrift(page, element, selector, ctx.command);
+    await spotlight(page, element);
+  }
   return [page, element];
 }
 
@@ -219,7 +223,13 @@ async function cmdFocus(ctx: Ctx, argv: string[]): Promise<Result> {
   const [options, args] = parse(argv, { "--no-humanize": "bool", ...WITHIN_FLAG });
   need(args, 1, "focus <selector>");
   const [page, element] = await resolve(ctx, args[0] as string, false, withinOf(options));
-  const [, report] = await observe(ctx, page, () => page.focusElement(element));
+  let report = null;
+  try {
+    [, report] = await observe(ctx, page, () => page.focusElement(element));
+  } catch (error) {
+    if (!(error instanceof NotFocusable)) throw error;
+    return attach(new Result({ focused: args[0], focusable: false }, `✓ Highlighted ${args[0]} (not focusable)`), null);
+  }
   return attach(new Result({ focused: args[0] }), report);
 }
 

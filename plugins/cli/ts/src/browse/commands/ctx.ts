@@ -70,7 +70,7 @@ export class Ctx {
     readonly cwd: string,
     readonly env: Record<string, unknown>,
     readonly stdin: string | null,
-    readonly command = "",
+    public command = "",
   ) {}
 
   boundTarget: string | null = null;

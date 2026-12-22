@@ -7,6 +7,7 @@ import { currentOrNew } from "../commands/shared.ts";
 import { expectInput } from "../act/common.ts";
 import { clearField, focusField } from "../act/fields.ts";
 import { click } from "../act/pointer.ts";
+import { spotlight } from "../act/focus.ts";
 import { inputOf } from "../input/input.ts";
 import { pauseAfter } from "../input/human.ts";
 import type { Ctx } from "../commands/ctx.ts";
@@ -723,6 +724,7 @@ async function enterOtp(ctx: Ctx, page: Page, name: string, seed: TotpSeed, orig
   };
   for (let index = 0; index < fields.length; index += 1) {
     const element = fields[index] as Element;
+    await spotlight(page, element);
     const next = fields[index + 1];
     await actions.typeInto(page, element, frame, digits[index] as string, humanize, focusedOn([element]), focusedOn(next === undefined ? [element] : [element, next]));
   }

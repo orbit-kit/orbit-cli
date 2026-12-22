@@ -8,6 +8,7 @@ import { flag } from "../metrics.ts";
 import { opaqueSlot } from "../opaque.ts";
 import { closest } from "../suggest.ts";
 import { narrate } from "./narrate.ts";
+import { focusChain } from "../act/focus.ts";
 
 export { MUTATING, SKIPPED };
 
@@ -222,6 +223,12 @@ export async function dispatch(ctx: Ctx, name: string, argv: string[]): Promise<
     return (COMMANDS.get("auth") as Handler)(ctx, argv.slice(1));
   }
   if (Object.hasOwn(SKIPPED, name)) throw new BrowseError(`\`${name}\` isn't part of ardia browse: ${SKIPPED[name]}`, null, "unsupported");
+  const chained = focusChain(name, argv);
+  if (chained !== null) {
+    name = chained.name;
+    argv = chained.argv;
+    ctx.command = name;
+  }
   const handler = COMMANDS.get(name);
   if (handler === undefined) throw unknownCommand(name);
   if (ctx.state && name !== "batch" && (ctx.state.topCommand !== "script" || name === "script")) ctx.state.commandsRun += 1;

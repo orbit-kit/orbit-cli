@@ -9,9 +9,12 @@ import { isSecret } from "../state/secrets.ts";
 import { expectInput } from "./common.ts";
 import { fill, setChecked, typeText } from "./fields.ts";
 import { click, hover } from "./pointer.ts";
+import { spotlight } from "./focus.ts";
+import { NotFocusable } from "../daemon-errors.ts";
 
 export async function findAct(ctx: Ctx, page: Page, element: Element, ref: string, action: string, rest: string[], humanize: boolean): Promise<Result> {
   const label = `@${ref}`;
+  await spotlight(page, element);
   if (action === "click") {
     const [, report] = await observe(ctx, page, () => click(page, element, humanize));
     return consentNote(ctx, attach(new Result({ clicked: label }), report));
@@ -47,8 +50,13 @@ export async function findAct(ctx: Ctx, page: Page, element: Element, ref: strin
     return attach(new Result({ hovered: label }), report);
   }
   if (action === "focus") {
-    const [, report] = await observe(ctx, page, () => page.focusElement(element));
-    return attach(new Result({ focused: label }), report);
+    try {
+      const [, report] = await observe(ctx, page, () => page.focusElement(element));
+      return attach(new Result({ focused: label }), report);
+    } catch (error) {
+      if (!(error instanceof NotFocusable)) throw error;
+      return new Result({ focused: label, focusable: false }, `✓ Highlighted ${label} (not focusable)`);
+    }
   }
   const key = rest.length > 1 ? (rest[1] as string) : "Enter";
   const frame = element.frame || page.mainFrame;

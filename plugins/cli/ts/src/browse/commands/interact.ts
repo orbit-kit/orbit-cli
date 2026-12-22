@@ -10,6 +10,7 @@ import { scopeOf, WITHIN_FLAG } from "./find-act.ts";
 import { register } from "./index.ts";
 import { need, parse } from "./parse.ts";
 import { filledResult, resolve } from "./act.ts";
+import { spotlight } from "../act/focus.ts";
 import { fillProfileOtp, otpFields, splitDigits } from "../auth/vault.ts";
 import { markSecret } from "../state/secrets.ts";
 
@@ -127,12 +128,16 @@ async function cmdFillOtp(ctx: Ctx, argv: string[]): Promise<Result> {
   const split = boxes.length > 1;
   const parts = splitDigits(code, boxes.length);
   markOtpBoxes(ctx.state, page, boxes);
+  await spotlight(page, boxes[0] as Element);
   const [, report] = await observe(ctx, page, async () => {
     if (!split) {
       await fill(page, boxes[0] as Element, code, humanize);
       return;
     }
-    for (let index = 0; index < parts.length; index += 1) await fill(page, boxes[index] as Element, parts[index] as string, humanize);
+    for (let index = 0; index < parts.length; index += 1) {
+      if (index > 0) await spotlight(page, boxes[index] as Element);
+      await fill(page, boxes[index] as Element, parts[index] as string, humanize);
+    }
   });
   flag("fill_otp", true);
   count("fill_otp_boxes", boxes.length);
